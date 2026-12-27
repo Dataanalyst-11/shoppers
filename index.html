@@ -501,7 +501,7 @@ footer b{color:var(--muted);font-weight:600}
     <span id="footMeta"></span>
     <span class="sep">◆</span>
     Net income = gross less discounts; internal Pixie transfers carry zero revenue by design.<br>
-    Static GitHub Pages site — connect the live feed for automatic 30-second updates, or replace <b>data.js</b> for a manual snapshot.
+    Automatic Google Sheets updates every 30 seconds.
   </footer>
 
 </div>
@@ -541,6 +541,8 @@ const state = {
   sortKey: "date", sortDir: "desc",
   search: ""
 };
+// Make dashboard state available to callbacks that execute later.
+window.__salesDashboardState = state;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -599,28 +601,41 @@ function applySourceChrome() {
     $("footMeta").innerHTML = "Loaded <b>" + fmtN(state.rows.length) + "</b> sales lines from data.js" +
       (state.staticStamp && !isNaN(state.staticStamp) ? " · exported " + state.staticStamp.toISOString().slice(0, 10) : "") +
       " — configure the live feed in <b>config.js</b> for automatic updates.";
-  } else {
-    stampEl.textContent = "preview sample";
-    $("footMeta").innerHTML = "Currently displaying <b>" + fmtN(state.rows.length) +
-      "</b> generated sample lines — configure the Apps Script feed URL in <b>config.js</b>.";
+ } else {
+   stampEl.textContent = "waiting for data";
+   $("footMeta").textContent =
+    "No sales data loaded yet. Waiting for the live Google Sheets feed.";
   }
 }
 
+
 function loadData() {
   state.rowMap.clear();
-  let demo = false;
-  if (typeof window.SALES_DATA !== "undefined" && Array.isArray(window.SALES_DATA) && window.SALES_DATA.length) {
-    const meta = (typeof window.SALES_META !== "undefined" && window.SALES_META) || null;
-    window.SALES_DATA.forEach((r, i) => state.rowMap.set("s" + i, normalizeRow(r)));
+
+  if (
+    typeof window.SALES_DATA !== "undefined" &&
+    Array.isArray(window.SALES_DATA) &&
+    window.SALES_DATA.length
+  ) {
+    const meta =
+      (typeof window.SALES_META !== "undefined" && window.SALES_META) || null;
+
+    window.SALES_DATA.forEach((r, i) => {
+      state.rowMap.set("s" + i, normalizeRow(r));
+    });
+
     state.source = "static";
-    state.staticStamp = meta && meta.exportedAt ? new Date(meta.exportedAt) : null;
-  } } else {
-  state.source = "empty";
-  state.staticStamp = null;
-  demo = false;
-   }
-  state.demo = demo;
-  if (demo) state.feedCursor = null;
+    state.staticStamp = meta && meta.exportedAt
+      ? new Date(meta.exportedAt)
+      : null;
+  } else {
+    state.source = "empty";
+    state.staticStamp = null;
+  }
+
+  state.demo = false;
+  state.feedCursor = null;
+
   rebuildRows();
   applySourceChrome();
 }
@@ -1169,7 +1184,18 @@ function refresh() {
     const s = document.createElement("script");
     s.src = CDNS[i++];
     s.async = true;
-    s.onload = () => { if (state.view === "visuals" && state.chartsDirty && state.lastAgg) renderCharts(state.lastAgg); };
+    s.onload = () => {
+      const dashboardState = window.__salesDashboardState;
+
+      if (
+         dashboardState &&
+         dashboardState.view === "visuals" &&
+         dashboardState.chartsDirty &&
+         dashboardState.lastAgg
+         ) {
+       renderCharts(dashboardState.lastAgg);
+       }
+      };
     s.onerror = () => next();
     document.head.appendChild(s);
   })();
