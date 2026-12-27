@@ -501,7 +501,6 @@ footer b{color:var(--muted);font-weight:600}
     <span id="footMeta"></span>
     <span class="sep">◆</span>
     Net income = gross less discounts; internal Pixie transfers carry zero revenue by design.<br>
-    Automatic Google Sheets updates every 30 seconds.
   </footer>
 
 </div>
@@ -592,6 +591,13 @@ function rebuildRows() {
 
 /* Chrome shared by all data sources: banner, stamp and footer line. */
 function applySourceChrome() {
+  const timeText = new Date().toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone: "Africa/Nairobi"
+  });
   const stampEl = $("dataStamp");
   if (state.source === "feed") {
     const t = state.feedCursor ? new Date(state.feedCursor) : null;
