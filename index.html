@@ -1223,7 +1223,7 @@ function init() {
   renderFilterChrome();
   wireViewTabs();
   document.querySelector('#txTable thead th[data-key="date"]').insertAdjacentHTML("beforeend", '<span class="arrow">▼</span>');
-  applyPreset("30d");
+  applyPreset("today");
   wireLiveBar();  // auto-connects when a feed URL is configured
 }
 init();
