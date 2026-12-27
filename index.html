@@ -543,7 +543,13 @@ const state = {
 };
 // Make dashboard state available to callbacks that execute later.
 window.__salesDashboardState = state;
+function num(value) {
+  if (value === null || value === undefined || value === "") return 0;
 
+  const parsed = Number(String(value).replace(/,/g, "").trim());
+
+  return Number.isFinite(parsed) ? parsed : 0;
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtK = n => "KSh " + MONEY0.format(Math.round(n));
