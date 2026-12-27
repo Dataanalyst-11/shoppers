@@ -1129,9 +1129,19 @@ async function pullFeed(full) {
     feed.fails = 0;
     setLiveStatus("live", "Live — next update in <b>" + FEED_POLL + "s</b>");
     scheduleNext();
+ 
   } catch (err) {
     feed.fails++;
-    setLiveStatus("warn", "Feed unreachable — retrying in <b>" + FEED_RETRY + "s</b> (attempt " + feed.fails + ")");
+
+    console.error("SALES FEED ERROR:", err);
+    console.error("FEED URL:", feed.url);
+
+    setLiveStatus(
+      "warn",
+      "Feed error: " + (err.message || String(err)) +
+      " — retrying in <b>" + FEED_RETRY + "s</b>"
+     );
+
     scheduleNext(FEED_RETRY);
   } finally {
     feed.busy = false;
