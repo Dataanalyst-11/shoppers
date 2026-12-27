@@ -598,8 +598,7 @@ function applySourceChrome() {
     stampEl.textContent = "live · " + (t && !isNaN(t)
       ? t.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
       : "connecting…");
-    $("footMeta").innerHTML = "Live feed connected to Google Sheets — showing <b>" + fmtN(state.rows.length) +
-      "</b> sales line(s), last update " + (t && !isNaN(t) ? t.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—") + ".";
+    $("footMeta").innerHTML = "◆ Designed and Managed by MIS.DPT - last update " + timeText + ".";
   } else if (state.source === "static") {
     stampEl.textContent = state.staticStamp && !isNaN(state.staticStamp)
       ? state.staticStamp.toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })
