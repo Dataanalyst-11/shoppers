@@ -585,7 +585,6 @@ function rebuildRows() {
 /* Chrome shared by all data sources: banner, stamp and footer line. */
 function applySourceChrome() {
   const stampEl = $("dataStamp");
-  $("demoBanner").classList.toggle("show", state.source === "demo");
   if (state.source === "feed") {
     const t = state.feedCursor ? new Date(state.feedCursor) : null;
     stampEl.textContent = "live · " + (t && !isNaN(t)
@@ -615,12 +614,11 @@ function loadData() {
     window.SALES_DATA.forEach((r, i) => state.rowMap.set("s" + i, normalizeRow(r)));
     state.source = "static";
     state.staticStamp = meta && meta.exportedAt ? new Date(meta.exportedAt) : null;
-  } else {
-    buildDemoData().forEach((r, i) => state.rowMap.set("d" + i, normalizeRow(r)));
-    state.source = "demo";
-    state.staticStamp = null;
-    demo = true;
-  }
+  } } else {
+  state.source = "empty";
+  state.staticStamp = null;
+  demo = false;
+   }
   state.demo = demo;
   if (demo) state.feedCursor = null;
   rebuildRows();
